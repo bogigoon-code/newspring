@@ -102,20 +102,17 @@
   dialog h2{margin:0}
   .reading-options{display:flex;gap:8px;margin-bottom:12px}
   .reading-options button[aria-pressed="true"]{background:#ffdfa3;color:#17262b;border-color:#ffdfa3}
-  dialog img{
-    display:block;width:100%;height:min(64svh,640px);object-fit:contain;
-    padding:8px;border:1px solid #d9c9ae;border-radius:8px;background:#f5eee1;
-    box-shadow:0 3px 10px #39274624,inset 0 0 0 3px #fffaf0;
-  }
+  #reader{width:min(460px,calc(100vw - 16px));padding-inline:12px}
+  .book-stage img{display:block;width:100%;height:auto;object-fit:contain}
   [hidden]{display:none!important}
   .controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
   button:disabled{opacity:.4;cursor:default}
   @media(max-width:560px){.grid{gap:4px}.door small{font-size:.75rem}main{padding-top:12px}.cover blockquote{max-width:15rem}}
   body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   #retry{margin-bottom:12px}
-  .book-stage{position:relative;perspective:950px}
+  .book-stage{position:relative;perspective:950px;width:min(100%,420px,42.75svh);margin-inline:auto}
   .book-stage .book-leaf{
-    position:absolute;inset:0;pointer-events:none;backface-visibility:hidden;
+    position:absolute;inset:0;height:100%;pointer-events:none;backface-visibility:hidden;
     box-shadow:10px 4px 22px #26192a70;
   }
   #push-guide-open{margin-top:14px;background:#fff4df;color:#311c46}

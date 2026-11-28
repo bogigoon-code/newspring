@@ -1,5 +1,5 @@
 const cachePrefix = 'advent-shell-';
-const version = cachePrefix + 'v11';
+const version = cachePrefix + 'v12';
 const assets = ['./index.html', './calendar.js?v=11', './push.js?v=8', './attendance.js?v=9', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
