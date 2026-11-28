@@ -107,7 +107,7 @@
   [hidden]{display:none!important}
   .controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
   button:disabled{opacity:.4;cursor:default}
-  @media(max-width:560px){.grid{gap:4px}.door small{font-size:.75rem}main{padding-top:12px}.cover blockquote{max-width:15rem}}
+  @media(max-width:560px){.grid{gap:4px}.door small{font-size:.75rem}main{padding-top:12px}.cover blockquote{max-width:100%;font-size:clamp(.75rem,4vw,1rem);word-break:keep-all}}
   body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   #retry{margin-bottom:12px}
   .book-stage{position:relative;perspective:950px;width:min(100%,420px,42.75svh);margin-inline:auto}
@@ -131,7 +131,7 @@
     <div class="season"><span aria-hidden="true">✦ </span>ADVENT 2026</div>
     <h1>예수 그리스도의<br>오심을 기다리며</h1>
     <p>대림절 묵상 달력</p>
-    <blockquote>한 아기가 우리에게 났고 한 아들을 우리에게 주신 바 되었는데<cite>이사야 9:6</cite></blockquote>
+    <blockquote>한 아기가 우리에게 났고<br>한 아들을 우리에게 주신 바 되었는데<cite>이사야 9:6</cite></blockquote>
   </header>
   <section aria-labelledby="calendar-title">
     <div class="bar">
