@@ -33,7 +33,6 @@ try {
   seen = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
 } catch {}
 let requestId = 0;
-let pendingCard;
 let selected;
 let page = 1;
 let pageAnimation;
@@ -83,6 +82,43 @@ const apiConfig = fetch('./config.json', { cache: 'no-store' })
   .then(config => config.appsScriptUrl)
   .catch(() => '');
 
+const cardImages = new Map();
+
+function loadCard(day, cardPage) {
+  const key = `${day.number}:${cardPage}`;
+  if (cardImages.has(key)) return cardImages.get(key);
+  const loading = (async () => {
+    const image = new Image();
+    if (day.number === 1) {
+      image.src = `./advent-01-${String(cardPage).padStart(2, '0')}.jpg`;
+      try {
+        await image.decode();
+        return image;
+      } catch {
+        // Use the original card if the optimized copy is unavailable.
+      }
+    }
+    const endpoint = await apiConfig;
+    if (!endpoint) throw new Error('unconfigured');
+    const url = new URL(endpoint);
+    url.search = new URLSearchParams({ action: 'card', day: day.number, page: cardPage });
+    const response = await fetch(url, { credentials: 'omit', cache: 'no-store' });
+    if (!response.ok) throw new Error('response');
+    const result = await response.json();
+    if (result.error === 'locked') throw new Error('locked');
+    if (!result.ok || !result.image?.startsWith('data:image/png;base64,')) throw new Error('card');
+    image.src = result.image;
+    await image.decode();
+    return image;
+  })();
+  cardImages.set(key, loading);
+  if (cardImages.size > 8) cardImages.delete(cardImages.keys().next().value);
+  loading.catch(() => {
+    if (cardImages.get(key) === loading) cardImages.delete(key);
+  });
+  return loading;
+}
+
 function showBookPage(source, direction) {
   const canTurn = direction && !card.hidden && card.naturalWidth &&
     typeof card.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,9 +149,6 @@ function showBookPage(source, direction) {
 async function showPage(direction = 0) {
   resetCompletionControl();
   pageAnimation?.cancel();
-  pendingCard?.abort();
-  const controller = new AbortController();
-  pendingCard = controller;
   const currentRequest = ++requestId;
   const day = selected;
   const cardPage = page;
@@ -134,21 +167,12 @@ async function showPage(direction = 0) {
   byId('next').disabled = cardPage === day.cardCount;
 
   try {
-    const endpoint = await apiConfig;
-    if (!endpoint) throw new Error('unconfigured');
-    const url = new URL(endpoint);
-    url.search = new URLSearchParams({ action: 'card', day: day.number, page: cardPage });
-    const response = await fetch(url, { signal: controller.signal, credentials: 'omit', cache: 'no-store' });
-    if (!response.ok) throw new Error('response');
-    const result = await response.json();
-    if (result.error === 'locked') throw new Error('locked');
-    if (!result.ok || !result.image?.startsWith('data:image/png;base64,')) throw new Error('card');
+    const incoming = await loadCard(day, cardPage);
     if (currentRequest !== requestId) return;
-    const incoming = new Image();
-    incoming.src = result.image;
-    await incoming.decode();
-    if (currentRequest !== requestId) return;
-    showBookPage(result.image, direction);
+    showBookPage(incoming.src, direction);
+    if (cardPage < day.cardCount && !navigator.connection?.saveData) {
+      loadCard(day, cardPage + 1).catch(() => {});
+    }
     card.alt = scripture ? `${day.number}일차 오늘의 말씀` : `${day.number}일차 묵상 카드 ${reflectionNumber}번째 장`;
     message.hidden = true;
     if (cardPage === day.cardCount) {
@@ -167,7 +191,7 @@ async function showPage(direction = 0) {
     try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch {}
     refresh();
   } catch (error) {
-    if (currentRequest !== requestId || controller.signal.aborted) return;
+    if (currentRequest !== requestId) return;
     message.hidden = false;
     message.textContent = error.message === 'locked' ? `${day.label}에 이 문이 열려요.`
       : error.message === 'unconfigured' ? '카드 서버 연결을 준비 중이에요.'
@@ -178,7 +202,6 @@ async function showPage(direction = 0) {
 function openDoor(day) {
   resetCompletionControl();
   requestId += 1;
-  pendingCard?.abort();
   byId('retry').hidden = true;
   pageAnimation?.cancel();
   selected = day;
@@ -260,7 +283,6 @@ byId('meditation-complete').addEventListener('click', async event => {
 byId('retry').addEventListener('click', () => showPage());
 reader.addEventListener('close', () => {
   requestId += 1;
-  pendingCard?.abort();
 });
 byId('close').addEventListener('click', () => reader.close());
 byId('scripture').addEventListener('click', () => { if (page !== 1) { page = 1; showPage(-1); } });
@@ -270,6 +292,10 @@ byId('reflection').addEventListener('click', () => {
 byId('previous').addEventListener('click', () => { page -= 1; showPage(-1); });
 byId('next').addEventListener('click', () => { page += 1; showPage(1); });
 refresh();
+window.addEventListener('load', () => {
+  const currentDay = days.find(day => day.key === today());
+  if (currentDay && !navigator.connection?.saveData) loadCard(currentDay, 1).catch(() => {});
+}, { once: true });
 window.addEventListener('focus', refresh);
 setInterval(refresh, 60_000);
 
