@@ -90,7 +90,7 @@ function loadCard(day, cardPage) {
   const loading = (async () => {
     const image = new Image();
     if (day.number === 1) {
-      image.src = `./advent-01-${String(cardPage).padStart(2, '0')}.jpg`;
+      image.src = `./advent-01-${String(cardPage).padStart(2, '0')}.jpg?v=11`;
       try {
         await image.decode();
         return image;
@@ -106,7 +106,7 @@ function loadCard(day, cardPage) {
     if (!response.ok) throw new Error('response');
     const result = await response.json();
     if (result.error === 'locked') throw new Error('locked');
-    if (!result.ok || !result.image?.startsWith('data:image/png;base64,')) throw new Error('card');
+    if (!result.ok || !/^data:image\/(?:jpeg|png);base64,/.test(result.image)) throw new Error('card');
     image.src = result.image;
     await image.decode();
     return image;
