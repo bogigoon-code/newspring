@@ -164,7 +164,9 @@ async function showPage(direction = 0) {
   byId('controls').hidden = scripture;
   byId('page').textContent = `${reflectionNumber} / ${day.cardCount - firstReflection + 1}`;
   byId('previous').disabled = cardPage <= firstReflection;
-  byId('next').disabled = cardPage === day.cardCount;
+  const lastPage = cardPage === day.cardCount;
+  byId('next').hidden = lastPage;
+  byId('next').disabled = lastPage;
 
   try {
     const incoming = await loadCard(day, cardPage);
